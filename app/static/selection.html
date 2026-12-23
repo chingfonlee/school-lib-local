@@ -8,6 +8,8 @@
 <style>
 .filter-field { display: flex; align-items: center; gap: 8px; }
 #budget-bar { position: sticky; top: 56px; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.06); gap: 16px 28px; align-items: center; }
+  .badge[data-completeness] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; box-sizing: border-box; }
+  #completeness-language { width: auto; }
 </style>
 </head>
 <body>
@@ -73,6 +75,12 @@
     <button type="button" class="preset-chip" id="preset-award-books" onclick="togglePreset('award_books')">只看已獲獎好書</button>
     <button type="button" class="preset-chip" id="preset-unselected" onclick="togglePreset('unselected')">只看未選書目</button>
     <button type="button" class="preset-chip" id="preset-selected" onclick="togglePreset('selected')">只看已選清單</button>
+    <label class="filter-field"><span id="completeness-caption">完整度標籤語言</span>
+      <select id="completeness-language">
+        <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+        <option value="en" lang="en">English</option>
+      </select>
+    </label>
     <div class="view-toggle" role="group" aria-label="檢視模式切換">
       <button type="button" id="btn-view-cards" class="active" onclick="setViewMode('cards')">卡片模式</button>
       <button type="button" id="btn-view-list" onclick="setViewMode('list')">精簡列表</button>
@@ -212,6 +220,7 @@
 
 <div id="toast"></div>
 <script src="/js/common.js"></script>
+<script src="/js/completeness.js"></script>
 <script>
 let pid = null;
 let projectType = null;
@@ -966,7 +975,7 @@ function renderListView(books) {
           <div class="books-list-badges">
             <span class="badge badge-vendor">${esc(b.vendor_name || '未指定書商')}</span>
             ${renderMatchBadge(b)}
-            ${badge(b.completeness_status || 'unknown')}
+            ${completenessBadge(b.completeness_status)}
             ${extraBadges}
           </div>
         </td>
@@ -1043,7 +1052,7 @@ function render(books) {
         ${award ? `<div class="book-card-award">${esc(award)}</div>` : ''}
         ${policyTopic ? `<div style="font-size:11px;margin-top:4px"><span style="background:#e8f4f8;color:#1d6fa4;border-radius:3px;padding:1px 5px">${esc(policyTopic)}</span></div>` : ''}
         ${summary ? `<div style="font-size:12px;color:#6e6e73;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(summary)}</div>` : ''}
-        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="badge badge-vendor">${esc(b.vendor_name || '未指定書商')}</span>${renderMatchBadge(b)}${badge(b.completeness_status || 'unknown')}</div>
+        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="badge badge-vendor">${esc(b.vendor_name || '未指定書商')}</span>${renderMatchBadge(b)}${completenessBadge(b.completeness_status)}</div>
         ${renderVendorCompareBox(b)}
         ${renderDuplicateWarnings(b)}
       </div>
